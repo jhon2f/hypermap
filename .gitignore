@@ -1,0 +1,11 @@
+hypermap.log
+src/*.obj
+src/*.exp
+src/*.lib
+src/*.dll
+*.pdb
+*.ilk
+bin/
+build/
+.vs/
+*.user

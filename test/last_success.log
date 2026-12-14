@@ -1,0 +1,80 @@
+[15:14:35.208] [*] hypermap
+[15:14:35.209] [*] log file: hypermap.log (next to exe)
+[15:14:35.210] [*] target driver: hello_world.sys
+[15:14:35.210] [*] options: force=0 allow_debug=0 check=0
+[15:14:35.211] [+] elevated (administrator)
+[15:14:35.212] [*] OS: Windows 10.0 build 19045 platform 2
+[15:14:35.214] [*] code integrity options = 0x00000001 (enabled=1 test=0 hvci=0 hvci_strict=0 hvci_audit=0)
+[15:14:35.214] [*] HVCI registry Enabled = 0
+[15:14:35.215] [+] HVCI / memory integrity not enforced
+[15:14:35.216] [+] no debugger indicators found
+[15:14:35.216] [*] driver: hello_world.sys
+[15:14:35.217] [*]   file size = 0x1000, TimeDateStamp = 0x6B203A6D, Subsystem = 1, Characteristics = 0x0022
+[15:14:35.218] [*]   ImageBase = 0x140000000, SizeOfImage = 0x5000, SizeOfHeaders = 0x400, EntryRVA = 0x1000
+[15:14:35.218] [*]   DllCharacteristics = 0x0160, NumberOfSections = 4
+[15:14:35.218] [dbg]   section .text    VA=0x00001000 VSize=0x2c3 Raw=0x400 RawPtr=0x400 Chars=0x68000020
+[15:14:35.219] [dbg]   section .rdata   VA=0x00002000 VSize=0x270 Raw=0x400 RawPtr=0x800 Chars=0x48000040
+[15:14:35.219] [dbg]   section .pdata   VA=0x00003000 VSize=0x18 Raw=0x200 RawPtr=0xc00 Chars=0x48000040
+[15:14:35.220] [dbg]   section INIT     VA=0x00004000 VSize=0x106 Raw=0x200 RawPtr=0xe00 Chars=0xca000040
+[15:14:35.220] [*] relocations: 0 DIR64 entries (image is RIP-relative)
+[15:14:35.220] [*] imports: ntoskrnl.exe             8 functions
+[15:14:35.221] [+] driver validated and staged (20480 byte image)
+[15:14:35.221] [*] ---- anti-cheat / blocker scan ----
+[15:14:35.229] [*] service snapshot: 678 services listed
+[15:14:35.230] [*] anti-cheat service detected: EasyAntiCheat_EOS [Easy Anti-Cheat EOS] (display="Easy Anti-Cheat (Epic Online Services)", state=STOPPED, type=0x10)
+[15:14:35.234] [*] anti-cheat service detected: EasyAntiCheat_EOSSys [keyword] (display="EasyAntiCheat_EOSSys", state=STOPPED, type=0x1)
+[15:14:35.255] [*] process snapshot: 247 processes
+[15:14:35.269] [*] kernel module snapshot: 183 loaded drivers
+[15:14:35.270] [+] anti-cheat components cleared or not running
+[15:14:35.270] [*] dropping embedded vulnerable driver to C:\Windows\Temp\pwrmon.sys
+[15:14:35.271] [dbg] decoded embedded ThrottleStop.sys: 50216 bytes (XOR 0xA5)
+[15:14:35.272] [dbg] wrote 50216 bytes to drop path
+[15:14:35.272] [dbg] service key HKLM\SYSTEM\CurrentControlSet\Services\ThrottleStop created (ImagePath=\??\C:\Windows\Temp\pwrmon.sys)
+[15:14:35.275] [*] NtLoadDriver(ThrottleStop) -> 0x00000000 (STATUS_SUCCESS)
+[15:14:35.276] [+] physical memory primitive ready (\\.\ThrottleStop)
+[15:14:35.282] [*] ntoskrnl VA base = 0xfffff80679000000, installed RAM = 65536 MB
+[15:14:35.283] [+] ntoskrnl PA base = 0x3000000 (TimeDateStamp match)
+[15:14:35.286] [*] nt disk image: SizeOfImage=0x1046000, 33 sections
+[15:14:35.287] [*] NtLoadDriver syscall number = 262 (0x106)
+[15:14:35.287] [dbg] KSDT[0] (from rva 0xe018c0) = 0xfffff806790c7a10
+[15:14:35.287] [*] NtLoadDriver handler: rva=0x780620 va=0xfffff80679780620 pa=0x3780620
+[15:14:35.287] [*] handler bytes: 48 83 ec 28 e8 4f 91 c1 ff 48 83 c4
+[15:14:35.288] [*] code cave: section Pad2 chosen
+[15:14:35.289] [*] code cave: rva=0xaa7000 va=0xfffff80679aa7000 pa=0x3aa7000 space=0x159000
+[15:14:35.289] [*] staging blob: 8192 bytes, entry offset +0xe40 -> entry VA 0xfffff80679aa7e40
+[15:14:35.292] [+] staging blob written and readback verified
+[15:14:35.293] [+] handler patched (jmp -> staging blob, tail preserved)
+[15:14:35.293] [*] params: image=0x2a20c95db60 size=0x5000 entry=0x1000 dpc_blob=0x1000(+0x0) poolbig_table=0xfffff80679c16b70
+[15:14:35.293] [*] invoking hooked syscall (NtLoadDriver with param block @ 0xd57e9cf4c0)...
+[15:14:35.294] [*] syscall returned 0x00000000 (STATUS_SUCCESS)
+[15:14:35.295] [+] handler restored and verified (16 bytes)
+[15:14:35.296] [+] code cave wiped and verified zero
+[15:14:35.297] [*] staging status = 0 (0=OK, 1=alloc, 2=reloc, 3=import module, 4=import func, 5=bad params)
+[15:14:35.297] [*] alloc_base = 0xffffa78d13b57000, alloc_total = 0x7000, entry_rva = 0x1000
+[15:14:35.298] [*] driver_status = 0x00000000 (STATUS_SUCCESS)
+[15:14:35.298] [*] scrub_status = 0xf (piddb_del=1 unloaded_clear=1 dpc_armed=1 dpc_blob=1 piddb_skip=0 unloaded_skip=0 dpc_skip=0)
+[15:14:35.298] [*] diag: piddb_total=99 piddb_flags=0x1403 (found=1 deleted=1 namebytes=20) valid=1
+[15:14:35.299] [*] diag: unloaded valid=6 matches=1 cleared=1
+[15:14:35.300] [*] diag: entry method=1 (1=fake DRIVER_OBJECT, 2=IoCreateDriver fallback, 3=raw NULL call), extra=0x0
+[15:14:35.300] [+] driver MAPPED at kernel VA 0xffffa78d13b57000
+[15:14:35.300] [+] mapped image header verified erased (zero)
+[15:14:35.301] [+] PoolBigPageTable entry cleared (executable pool allocation hidden)
+[15:14:35.301] [*] ---- cleanup ----
+[15:14:35.302] [*] NtUnloadDriver(ThrottleStop) -> 0x00000000 (STATUS_SUCCESS)
+[15:14:35.302] [+] service key deleted (RegDeleteTree err=0, verify err=2)
+[15:14:35.303] [+] drop file deleted: C:\Windows\Temp\pwrmon.sys
+[15:14:35.303] [*] waiting 11s for deferred MmUnloadedDrivers scrub DPC...
+[15:14:36.317] [dbg] deferred scrub wait: 1/11 s
+[15:14:37.332] [dbg] deferred scrub wait: 2/11 s
+[15:14:38.342] [dbg] deferred scrub wait: 3/11 s
+[15:14:39.357] [dbg] deferred scrub wait: 4/11 s
+[15:14:40.368] [dbg] deferred scrub wait: 5/11 s
+[15:14:41.370] [dbg] deferred scrub wait: 6/11 s
+[15:14:42.379] [dbg] deferred scrub wait: 7/11 s
+[15:14:43.393] [dbg] deferred scrub wait: 8/11 s
+[15:14:44.409] [dbg] deferred scrub wait: 9/11 s
+[15:14:45.421] [dbg] deferred scrub wait: 10/11 s
+[15:14:46.425] [dbg] deferred scrub wait: 11/11 s
+[15:14:46.426] [+] SUCCESS: hello_world.sys mapped at 0xffffa78d13b57000 (resident until reboot)
+[15:14:46.426] [+] driver entry status 0x00000000; traces scrubbed; ThrottleStop unloaded and drop file removed
+[15:14:46.426] [*] exit code 0
