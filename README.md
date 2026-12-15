@@ -61,6 +61,8 @@ files:
 note: map before launching the game. its not a live ac bypass, if eac/vanguard is
 already loaded a kernel stack walk / pool scan can see pool code.
 
-trace scrub offsets (PiDDBCache/MmUnloadedDrivers/PoolBigPageTable) are taken from
-nt 10.0.19041.6456. on other nt builds it still maps the driver but skips those
-three scrubs instead of touching the wrong globals (older build caused a 0x18).
+nt builds: full trace scrub offsets are included for 19041.3324 and 19041.6456
+(both checked by nt TimeDateStamp before use). ssdt/ksdt is found dynamically
+(validated over the whole syscall table + lea r10 scan fallback), nt base comes
+from SystemModuleInformation. on other builds it still maps + wipes header/cave
+and skips the rva based scrubs instead of touching wrong globals.

@@ -10,7 +10,7 @@ typedef unsigned long long u64;
 
 typedef struct _DPC_CTX {
     u64 unloaded_va;
-    u16 name[24];
+    u8 name[24];
 } DPC_CTX;
 
 static int is_kva(u64 p) { return p >= 0xFFFF800000000000ULL && p < 0xFFFFFFFFFFFF0000ULL; }
@@ -24,7 +24,7 @@ __declspec(dllexport) void dpc_entry(void* dpc, void* ctx, void* a1, void* a2) {
     u64 arr = *(volatile u64*)arr_va;
     if (!is_kva(arr)) return;
 
-    u16 nchars = 0;
+    u32 nchars = 0;
     while (nchars < 23 && c->name[nchars]) nchars++;
     if (!nchars) return;
 
@@ -33,21 +33,20 @@ __declspec(dllexport) void dpc_entry(void* dpc, void* ctx, void* a1, void* a2) {
         u16 len = *(volatile u16*)e;
         u64 buf = *(volatile u64*)(e + 8);
         if (!len || !buf) continue;
-        if (!is_kva(buf) || len > 512 || (len & 1)) continue;
-        u16 chars = (u16)(len / 2);
-        if (chars < nchars) continue;
-        u16* w = (u16*)buf + (chars - nchars);
+        if (!is_kva(buf) || len > 512) continue;
+        if (len < nchars) continue;
+        u8* w = (u8*)buf + (len - nchars);
         int match = 1;
-        for (u16 j = 0; j < nchars; j++) {
-            u16 x = w[j], y = c->name[j];
+        for (u32 j = 0; j < nchars; j++) {
+            u8 x = w[j], y = c->name[j];
             if (x >= 'A' && x <= 'Z') x += 32;
             if (y >= 'A' && y <= 'Z') y += 32;
             if (x != y) { match = 0; break; }
         }
         if (!match) continue;
-        u16* b = (u16*)buf;
-        for (u16 j = 0; j < chars; j++) b[j] = 0;
-        u8* eb = (u8*)e;
+        volatile u8* b = (volatile u8*)buf;
+        for (u16 j = 0; j < len; j++) b[j] = 0;
+        volatile u8* eb = (volatile u8*)e;
         for (u32 j = 0; j < 0x28; j++) eb[j] = 0;
     }
 }
