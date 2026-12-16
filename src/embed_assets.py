@@ -40,11 +40,21 @@ def find_export(data, secs, exp_rva, name):
 def get_blob(path, sym):
     d = open(path, 'rb').read()
     secs, erva, esz = sect(d)
+    # the blob is copied raw into the code cave, so it must be position independent:
+    # no base relocations, no imports, nothing referenced outside .text
+    e = struct.unpack_from('<I', d, 0x3c)[0]
+    opt = e + 24
+    rel_rva, rel_sz = struct.unpack_from('<II', d, opt + 112 + 5 * 8)
+    imp_rva, imp_sz = struct.unpack_from('<II', d, opt + 112 + 1 * 8)
+    if rel_sz or imp_sz:
+        raise SystemExit('%s is not position independent (reloc=%#x import=%#x)' % (path, rel_sz, imp_sz))
     text = [s for s in secs if s[0] == '.text'][0]
     nm, vsz, va, rsz, rp = text
     frva = find_export(d, secs, erva, sym)
-    if frva is None or not (va <= frva < va + rsz):
+    if frva is None or not (va <= frva < va + vsz):
         raise SystemExit('bad export %s in %s' % (sym, path))
+    # only .text is copied into the cave; keep the .text-vs-VirtualSize check here
+    # (no string literals/globals/SEH in the blob -> no external references)
     return d[rp:rp+rsz], frva - va
 
 def arr(f, name, data):

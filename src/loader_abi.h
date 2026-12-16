@@ -21,6 +21,8 @@
 #define LP_SCRUB_PIDDB_SKIPPED 0x10
 #define LP_SCRUB_UNLOADED_SKIP 0x20
 #define LP_SCRUB_DPC_SKIPPED 0x40
+#define LP_SCRUB_NAME_CLEARED 0x80
+#define LP_SCRUB_NAME_SKIPPED 0x100
 
 // diag slots
 #define LP_DIAG_PIDDB_TOTAL 0
@@ -63,4 +65,7 @@ typedef struct _LOADER_PARAMS {
     uint64_t poolbig_size_va;
     uint64_t verify_marker; // out
     uint64_t bigpool_status; // out (1 cleared, 2 mismatch, 0 not found)
+    uint64_t poolbig_stride; // in: 0x18 or 0x20 hint, blob tries both
+    uint64_t poolbig_cand[16]; // in: up to 8 (table_va, size_va) pairs
+    uint64_t poolbig_cand_count; // in: number of pairs (0..8)
 } LOADER_PARAMS;

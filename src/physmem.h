@@ -14,15 +14,19 @@ class physmem {
     HANDLE h_ = INVALID_HANDLE_VALUE;
     uint64_t ram_max_ = 0;
 
-    bool in_ram(uint64_t pa) const { return pa < ram_max_; }
+    bool in_ram(uint64_t pa, uint32_t sz) const {
+        if (!ram_max_ || sz == 0) return false;
+        if (pa >= ram_max_) return false;
+        return (uint64_t)sz <= ram_max_ - pa;
+    }
 
     bool read8(uint64_t pa, void* out, uint32_t sz) {
-        if (!in_ram(pa)) { memset(out, 0, sz); return false; }
+        if (!in_ram(pa, sz)) { memset(out, 0, sz); return false; }
         DWORD ret = 0;
         return DeviceIoControl(h_, IOCTL_READ_PHYS, &pa, 8, out, sz, &ret, nullptr) && ret == sz;
     }
     bool write8(uint64_t pa, const void* in, uint32_t sz) {
-        if (!in_ram(pa) || sz == 0 || sz > 8) return false;
+        if (!in_ram(pa, sz) || sz == 0 || sz > 8) return false;
         uint8_t buf[16] = {};
         *reinterpret_cast<uint64_t*>(buf) = pa;
         memcpy(buf + 8, in, sz);
@@ -33,12 +37,18 @@ class physmem {
 
 public:
     bool open() {
+        close();
         h_ = CreateFileW(L"\\\\.\\ThrottleStop", GENERIC_READ | GENERIC_WRITE,
                          0, nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
         if (h_ == INVALID_HANDLE_VALUE) return false;
         unsigned long long kb = 0;
-        GetPhysicallyInstalledSystemMemory(&kb);
+        if (!GetPhysicallyInstalledSystemMemory(&kb) || !kb) {
+            MEMORYSTATUSEX ms{};
+            ms.dwLength = sizeof(ms);
+            if (GlobalMemoryStatusEx(&ms)) kb = ms.ullTotalPhys / 1024ULL;
+        }
         ram_max_ = kb * 1024ULL;
+        if (!ram_max_) { close(); return false; }
         return true;
     }
     void close() {
@@ -46,6 +56,9 @@ public:
         h_ = INVALID_HANDLE_VALUE;
     }
     ~physmem() { close(); }
+
+    bool ok() const { return h_ != INVALID_HANDLE_VALUE; }
+    uint64_t ram_max() const { return ram_max_; }
 
     bool read(uint64_t pa, void* out, size_t size) {
         uint8_t* p = static_cast<uint8_t*>(out);
