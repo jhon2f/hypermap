@@ -26,11 +26,11 @@ int memcmp(const void* a, const void* b, size_t n) {
     for (size_t i = 0; i < n; i++) if (x[i] != y[i]) return x[i] - y[i];
     return 0;
 }
-void __chkstk(void) {}
 
 extern void do_stac(void);
 extern void do_clac(void);
 extern int smap_on(void);
+extern void __chkstk(void);
 
 typedef uint8_t  u8;
 typedef uint16_t u16;
@@ -534,7 +534,7 @@ static u64 clean_piddb(SEC* s, u64 lock_va, u64 table_va, const u16* name, u16 n
             memcpy(keybuf, (const void*)eaddr, 0x38);
             flink = *(u64*)(keybuf);
             blink = *(u64*)(keybuf + 8);
-            if (is_kva(flink) && is_kva(blink) && range_ok(s, flink, 8) && range_ok(s, blink, 8)) {
+            if (is_kva(flink) && is_kva(blink) && range_ok(s, flink, 16) && range_ok(s, blink, 8)) {
                 wr64(blink, flink);
                 wr64(flink + 8, blink);
                 *(u64*)(keybuf) = 0;
@@ -611,9 +611,12 @@ static u32 hide_bigpool(SEC* s, u64 nt_base, u64 nt_size, u64 glob_va, u64 size_
     if (tsz < 16 || (tsz & (tsz - 1)) != 0 || tsz > 0x4000000ULL) return 0x11;
     st = (stride_hint == 0x20) ? 0x20 : 0x18;
     r = hide_bigpool_once(s, nt_base, nt_size, tbl, tsz, st, alloc_base, alloc_total);
-    if (r == 0) {
+    if (r == 0 || r == 0x12) {
+        u32 r2;
         alt = (st == 0x18) ? 0x20 : 0x18;
-        r = hide_bigpool_once(s, nt_base, nt_size, tbl, tsz, alt, alloc_base, alloc_total);
+        r2 = hide_bigpool_once(s, nt_base, nt_size, tbl, tsz, alt, alloc_base, alloc_total);
+        if (r2 == 1 || r2 == 2) r = r2;
+        else if (r == 0 && r2 != 0) r = r2;
     }
     return r;
 }

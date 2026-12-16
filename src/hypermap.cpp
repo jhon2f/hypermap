@@ -936,8 +936,9 @@ static bool parse_driver(std::vector<uint8_t>& raw, pe_image& pd, std::string& e
     auto* secs = reinterpret_cast<PIMAGE_SECTION_HEADER>(raw.data() + sec_table);
     for (WORD i = 0; i < nt->FileHeader.NumberOfSections; i++) {
         const auto& s = secs[i];
-        if (s.PointerToRawData && s.SizeOfRawData &&
-            ((uint64_t)s.PointerToRawData + s.SizeOfRawData > raw.size())) return fail("section raw range out of file");
+        if (s.SizeOfRawData &&
+            (!s.PointerToRawData || (uint64_t)s.PointerToRawData + s.SizeOfRawData > raw.size()))
+            return fail("section raw range out of file");
         if (s.Misc.VirtualSize && (uint64_t)s.VirtualAddress + s.Misc.VirtualSize > img_sz) return fail("section virtual range out of image");
         if (s.SizeOfRawData && (uint64_t)s.VirtualAddress + s.SizeOfRawData > img_sz) return fail("section raw range out of image");
     }
@@ -1649,6 +1650,7 @@ static bool get_handler(pm::physmem& pm, pefile& ntpe, uint64_t ntb, uint64_t nt
             int64_t cr = (int64_t)s.va + (int64_t)i + 7 + rel;
             if (cr <= 0 || cr + 8 > img_sz) continue;
             uint32_t cand_rva = (uint32_t)cr;
+            if (!rva_in_nonexec_section(ntpe, cand_rva, 8)) continue;
             bool dup = false;
             for (uint32_t x : ksdt_rvas) if (x == cand_rva) dup = true;
             if (dup) continue;

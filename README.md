@@ -3,9 +3,32 @@
 ![hypermap mapping hello_world.sys](https://raw.githubusercontent.com/jhon2f/hypermap/main/proof.png)
 
 windows x64 driver mapper. maps a `.sys` into kernel pool and runs its DriverEntry.
-hvci needs to be off. tested on win10 19045 (nt 10.0.19041.6456); nt layouts for
-17763 / 19041 / 22000 / 22621 / 26100 / 28000 are in the build table and unknown
-builds use pattern resolution for the scrubbed globals.
+hvci / memory integrity needs to be off. x64 windows only.
+
+## windows / nt build support
+
+verified nt builds (timestamp-checked rows in `kBuilds`, symbols taken from
+microsoft public PDBs):
+
+| windows | nt version (exact TimeDateStamp rows) | status |
+|---|---|---|
+| windows 10 2004 / 20H2 / 21H1 / 21H2 / 22H2 (builds 19041-19045) | 19041.3324, 19041.6456, 19041.7940 | works (other 19041.x updates use dynamic resolution) |
+| windows 11 21H2 (22000) | 22000.3260 | works (other updates use dynamic resolution) |
+| windows 11 22H2 / 23H2 (22621 / 22631) | 22621.7714 | works (other updates use dynamic resolution) |
+| windows 11 24H2 / 25H2 / server 2025 (26100 branch) | 26100.10248 | works (other updates use dynamic resolution) |
+| windows 11 26H1 (28000) | 28000.3779 | works (other updates use dynamic resolution) |
+| windows 10 1809 / server 2019 (17763) | 17763.9623 | symbols resolve, but nt has no executable padding cave - mapping fails cleanly, unsupported |
+
+- exact rows only match the listed ntoskrnl TimeDateStamps. any other cumulative
+  update in a supported branch uses the pattern scanners for PiDDBCacheTable /
+  PiDDBLock / PoolBigPage globals and the KSDT + SSDT scan (tested against real
+  nt binaries 17763.9623, 19041.7940, 22000.3260, 22621.7714, 26100.10248 and
+  28000.3779, with PDB symbols as ground truth).
+- mapping needs executable slack in the nt image (`Pad2` section on win10 2004+
+  and win11). builds without a cave abort before any kernel write or handler patch.
+- win10 1903 / 1909 and older have no `Pad2` cave either, so they fail cleanly
+  the same way as 1809.
+- hvci must be off. secure boot alone is fine; hvci blocks pool code execution.
 
 ## games / anti-cheats
 
